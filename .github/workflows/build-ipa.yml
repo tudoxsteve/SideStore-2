@@ -1,0 +1,32 @@
+name: Build Patched SideStore IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout SideStore
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Replace SideSign with your patched fork
+        run: |
+          rm -rf Dependencies/SideSign
+          git clone --depth 1 -b main https://github.com/tudoxsteve/SideSign.git Dependencies/SideSign
+
+      - name: Install CocoaPods dependencies
+        run: |
+          brew install cocoapods
+          pod install
+
+      - name: Build and package IPA
+        run: make build fakesign ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SideStore-Patched
+          path: "**/*.ipa"
