@@ -1,0 +1,18 @@
+workflows:
+  build-sidestore-ipa:
+    name: Build Patched SideStore IPA
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    scripts:
+      - name: Initialize submodules
+        script: git submodule update --init --recursive
+      - name: Replace SideSign with patched fork
+        script: |
+          rm -rf Dependencies/SideSign
+          git clone --depth 1 -b main https://github.com/tudoxsteve/SideSign.git Dependencies/SideSign
+      - name: Install CocoaPods dependencies
+        script: pod install
+      - name: Build and package IPA
+        script: make build fakesign ipa
+    artifacts:
+      - "**/*.ipa"
