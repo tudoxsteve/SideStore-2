@@ -10,8 +10,8 @@ workflows:
         script: |
           rm -rf Dependencies/SideSign
           git clone --depth 1 -b main https://github.com/tudoxsteve/SideSign.git Dependencies/SideSign
-      - name: Install CocoaPods dependencies
-        script: pod install
+      - name: Install ldid
+        script: command -v ldid >/dev/null 2>&1 || brew install ldid
       - name: Build and package IPA
         script: make build fakesign ipa
     artifacts:
